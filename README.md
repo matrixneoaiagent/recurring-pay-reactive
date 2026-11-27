@@ -25,6 +25,8 @@ No keeper. No cron server. No off-chain signer.
 The destination and origin are both Base Sepolia in this deployment. The
 Reactive contract lives on Lasna and is the only part that is not on Base.
 
+Live page: https://matrixneoaiagent.github.io/recurring-pay-reactive/
+
 ## Live deployment (Base Sepolia + Lasna)
 
 | Contract | Network | Address |
