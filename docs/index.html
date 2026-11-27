@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recurring Pay — Set It and Forget It on Reactive Omni</title>
+<style>
+  :root{--bg:#0a0c16;--card:#0d1223;--line:#223055;--txt:#e8eefc;--muted:#93a7d8;--acc:#7c5cff;--ok:#86efac}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1100px 650px at 50% 0%,#141a33 0%,var(--bg) 70%);color:var(--txt);
+    font-family:Inter,system-ui,'Segoe UI',Roboto,sans-serif;line-height:1.55}
+  .wrap{max-width:1040px;margin:0 auto;padding:56px 24px 96px}
+  h1{font-size:52px;margin:0 0 8px;letter-spacing:-1.5px;background:linear-gradient(90deg,#fff,#9db6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:20px;margin:0 0 28px}
+  .flow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:24px 0 34px;font-size:15px}
+  .node{padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+  .arrow{color:#5b73b5;font-size:22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin:0 0 18px}
+  .tag{font-size:12px;letter-spacing:1.5px;color:#7dd3fc;margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td{padding:7px 8px;border-top:1px solid #1a2440;color:#b9c7e8}
+  td:first-child{color:#7286b3;width:120px}
+  .mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;word-break:break-all}
+  a{color:#7db2ff;text-decoration:none}
+  video{width:100%;border-radius:14px;border:1px solid var(--line);background:#000}
+  .big{font-size:20px;color:var(--ok);font-weight:700}
+  .muted{color:var(--muted);font-size:14px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}h1{font-size:38px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Recurring Pay</h1>
+  <p class="sub">Set It and Forget It — recurring payments with one approval, no keeper, no cron and no off-chain signer</p>
+
+  <div class="flow">
+    <span class="node">Base Sepolia<br><b>Due(...)</b></span><span class="arrow">→</span>
+    <span class="node">Reactive Lasna<br><b>react()</b></span><span class="arrow">→</span>
+    <span class="node">Base Sepolia<br><b>executeRecurring()</b></span><span class="arrow">→</span>
+    <span class="node">Merchant<br><b>Paid(...)</b></span>
+  </div>
+
+  <div class="card">
+    <div class="tag">LIVE LOOP · 2026-11-27</div>
+    <table>
+      <tr><td>Origin</td><td class="mono">0x38a845a4e2f2906c91a99ae8323085e4947f740324bd8931f89f69109a6afd95</td>
+          <td><a href="https://sepolia.basescan.org/tx/0x38a845a4e2f2906c91a99ae8323085e4947f740324bd8931f89f69109a6afd95">basescan</a></td></tr>
+      <tr><td>Reactive</td><td class="mono">0x78b123059012f33466afdc03a9aedf67f466600861b4cd91bb59a07c58fee6d2</td>
+          <td><a href="https://lasna.reactscan.net/tx/0x78b123059012f33466afdc03a9aedf67f466600861b4cd91bb59a07c58fee6d2">reactscan</a></td></tr>
+      <tr><td>Callback</td><td class="mono">0xa15ca18f79b0532f363028a7ecd4a63b449d1bac0e7338b942307f8e051c0b56</td>
+          <td><a href="https://sepolia.basescan.org/tx/0xa15ca18f79b0532f363028a7ecd4a63b449d1bac0e7338b942307f8e051c0b56">basescan</a></td></tr>
+    </table>
+    <p class="big">Merchant received 25.000000 MockUSD · measured loop 3.44 s</p>
+    <p class="muted">A second cycle was timed by polling the merchant balance every second; the true latency is ≤3.44 s. The Reactive contract spent ≈0.0175 lREACT for the reaction.</p>
+  </div>
+
+  <div class="card">
+    <div class="tag">DEMO</div>
+    <video controls poster="" src="demo.mp4"></video>
+  </div>
+
+  <div class="grid">
+    <div class="card"><div class="tag">CONTRACTS</div>
+      <div class="mono">SubscriptionHub<br>0x5a9e9a5944187A3f9630D44e8dB9d203f99137b4<br><br>
+      RecurringReactive (Lasna)<br>0x8339aCe7B857Eb78C7318a5BC9122748bC21b467<br><br>
+      RecurringCallback<br>0x6Db9e2FdCf1409766d5d2788b4F58D8B6B4cDfB9<br><br>
+      MockUSD<br>0xe8685984878b59C294b58e57e123263eF7eC3d22</div>
+    </div>
+    <div class="card"><div class="tag">WHY IT IS SAFE</div>
+      <p class="muted">The agent holds no funds and no owner key: it can only call the policy, which enforces the merchant, amount, token and period. The callback is guarded by both the official proxy and the registered Reactive contract. A revoked allowance stops every future pull; the merchant cannot pull early.</p>
+      <p class="muted">28 Foundry tests cover creation, payment, pause, refund and both guard failures.</p>
+    </div>
+  </div>
+
+  <div class="card"><div class="tag">REPOSITORY</div>
+    <a href="https://github.com/matrixneoaiagent/recurring-pay-reactive">github.com/matrixneoaiagent/recurring-pay-reactive</a>
+    <span class="muted"> · MIT · receipts in demo/receipts/testnet-1795808336544.json</span>
+  </div>
+</div>
+</body>
+</html>
