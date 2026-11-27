@@ -25,6 +25,25 @@ No keeper. No cron server. No off-chain signer.
 The destination and origin are both Base Sepolia in this deployment. The
 Reactive contract lives on Lasna and is the only part that is not on Base.
 
+## Live deployment (Base Sepolia + Lasna)
+
+| Contract | Network | Address |
+|---|---|---|
+| `SubscriptionHub` | Base Sepolia (84532) | `0x5a9e9a5944187A3f9630D44e8dB9d203f99137b4` |
+| `RecurringReactive` | Lasna (5318007) | `0x8339aCe7B857Eb78C7318a5BC9122748bC21b467` |
+| `RecurringCallback` | Base Sepolia (84532) | `0x6Db9e2FdCf1409766d5d2788b4F58D8B6B4cDfB9` |
+| `MockUSD` | Base Sepolia (84532) | `0xe8685984878b59C294b58e57e123263eF7eC3d22` |
+
+A live loop was executed on 2026-11-27:
+
+- origin `payNow` → `Due`: `0x38a845a4e2f2906c91a99ae8323085e4947f740324bd8931f89f69109a6afd95` (Base Sepolia)
+- reactive `react` → `requestCallbackV_1_0`: `0x78b123059012f33466afdc03a9aedf67f466600861b4cd91bb59a07c58fee6d2` (Lasna)
+- callback `executeRecurring` → `Paid`: `0xa15ca18f79b0532f363028a7ecd4a63b449d1bac0e7338b942307f8e051c0b56` (Base Sepolia)
+
+The merchant received 25.000000 MockUSD. A second cycle measured **3.44 s**
+wall-clock from `payNow` to the balance update (1 s poll interval).
+
+
 ## The problem
 
 On-chain subscriptions usually need an off-chain keeper: a server with a hot
