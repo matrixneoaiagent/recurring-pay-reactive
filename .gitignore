@@ -1,0 +1,17 @@
+# Foundry / build artifacts
+out/
+cache/
+broadcast/
+
+# Generated deployment addresses (each run is a fresh deployment)
+deployments/*.json
+
+# Local secrets and env files
+.env
+.env.*
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
