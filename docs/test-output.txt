@@ -1,0 +1,52 @@
+$ forge test
+Compiling 19 files with Solc 0.8.29
+Solc 0.8.29 finished in 1.37s
+Compiler run successful with warnings:
+Warning (2018): Function state mutability can be restricted to pure
+  --> test/RecurringReactive.t.sol:45:5:
+   |
+45 |     function _log(uint256 planId, uint256 nonce) internal view returns (IReactive.LogRecord memory log_) {
+   |     ^ (Relevant source part starts here and spans across multiple lines).
+
+
+Ran 1 test for test/Integration.t.sol:IntegrationTest
+[PASS] testDueLogDrivesReactivePayload() (gas: 425031)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 3.21ms (2.18ms CPU time)
+
+Ran 4 tests for test/RecurringCallback.t.sol:RecurringCallbackTest
+[PASS] testDuplicateCallbackCannotDoublePay() (gas: 143688)
+[PASS] testExecuteRecurringPullsAndRecordsReceipt() (gas: 144155)
+[PASS] testOnlyRegisteredReactiveContract() (gas: 14097)
+[PASS] testOnlyServiceProvider() (gas: 14063)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 7.37ms (6.76ms CPU time)
+
+Ran 14 tests for test/SubscriptionHub.t.sol:SubscriptionHubTest
+[PASS] testCancelPlanBlocksFurtherPulls() (gas: 24772)
+[PASS] testCancelPlanOnlySubscriber() (gas: 13355)
+[PASS] testCreatePlanRejectsBadInput() (gas: 21657)
+[PASS] testCreatePlanStoresPlan() (gas: 29486)
+[PASS] testExecutePullOnlyCallback() (gas: 53408)
+[PASS] testExecutePullRejectsTamperedPayload() (gas: 54072)
+[PASS] testExecutePullRejectsUnknownNonce() (gas: 27104)
+[PASS] testExecutePullTransfersAndPaysOnce() (gas: 151047)
+[PASS] testMarkDueIsPermissionlessAndPeriodGated() (gas: 73240)
+[PASS] testMerchantCannotPayNowEarly() (gas: 15532)
+[PASS] testPayNowEmitsDueAndAdvancesSchedule() (gas: 61857)
+[PASS] testPayNowRejectsStranger() (gas: 15565)
+[PASS] testSetCallbackOnlyOwner() (gas: 11270)
+[PASS] testTransferOwnership() (gas: 18034)
+Suite result: ok. 14 passed; 0 failed; 0 skipped; finished in 7.15ms (4.01ms CPU time)
+
+Ran 9 tests for test/RecurringReactive.t.sol:RecurringReactiveTest
+[PASS] testConstructorSubscribesToDue() (gas: 22175)
+[PASS] testDuplicateNonceIgnoredAfterCooldown() (gas: 352052)
+[PASS] testOwnerSetters() (gas: 20580)
+[PASS] testPauseAndResume() (gas: 368049)
+[PASS] testPerPlanCooldown() (gas: 414303)
+[PASS] testReactIgnoresInvalidPayload() (gas: 21758)
+[PASS] testReactIgnoresMismatchedLogs() (gas: 19036)
+[PASS] testReactOnlySystem() (gas: 10858)
+[PASS] testReactRequestsCallback() (gas: 380188)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 9.27ms (7.19ms CPU time)
+
+Ran 4 test suites in 19.69ms (27.00ms CPU time): 28 tests passed, 0 failed, 0 skipped (28 total tests)

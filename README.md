@@ -2,12 +2,36 @@
 
 **Reactive Omni Buildathon · "Set It and Forget It" track**
 
-A self-driving token subscription. The subscriber approves a token budget once
-and never signs again: a `Due(...)` event on Base Sepolia is observed by a
-Reactive contract on Lasna, which requests a callback on Base Sepolia that pulls
-the payment through the existing allowance and emits `Paid(...)`.
+## What you see in 30 seconds
 
-No keeper. No cron server. No off-chain signer.
+A subscriber approves MockUSD once. On every due period, a `Due` event on Base
+Sepolia is observed by a Reactive contract on Lasna, which requests a callback
+that pulls the payment through the existing allowance and emits `Paid`. No
+keeper, no cron server, no off-chain signer.
+
+![The live Recurring Pay loop: origin, Reactive and callback transactions, 25 MockUSD settled, 3.44 s measured](docs/screenshot.png)
+
+- **Live loop (2026-11-27):** [origin `Due`](https://sepolia.basescan.org/tx/0x38a845a4e2f2906c91a99ae8323085e4947f740324bd8931f89f69109a6afd95) → [reactive request](https://lasna.reactscan.net/tx/0x78b123059012f33466afdc03a9aedf67f466600861b4cd91bb59a07c58fee6d2) → [callback `Paid`](https://sepolia.basescan.org/tx/0xa15ca18f79b0532f363028a7ecd4a63b449d1bac0e7338b942307f8e051c0b56). Merchant received **25.000000 MockUSD**; a second cycle measured **3.44 s**.
+- **Live page:** <https://matrixneoaiagent.github.io/recurring-pay-reactive/> · **Code:** <https://github.com/matrixneoaiagent/recurring-pay-reactive> · **Demo (33 s, inline):** <https://matrixneoaiagent.github.io/demo-media/recurring-pay.mp4>
+- **Tests:** `forge test` → **28 passed, 0 failed** (14 hub + 4 callback + 9 reactive + 1 integration).
+- **For judges:** [2-minute verification](#judge-verification-2-minutes) · [who can do what](#who-can-do-what) · [prior work](#what-existed-before-this-hackathon).
+
+## What existed before this hackathon
+
+This repository was created on **2026-11-27**, during the Reactive Omni
+Buildathon. No Recurring Pay contract, front end, deployment or prior repository
+existed before the event: the contracts, 28 tests, deploy scripts, landing page
+and demo were written for this submission.
+
+Pre-existing material is limited to dependencies, clearly separated:
+
+- `lib/reactive-lib-omni/` — Reactive Network's Omni library, vendored at commit
+  `3ade0dcf1d27e67e5783ef807e73a1b9e0c0cce8` (`lib/reactive-lib-omni/PINNED_COMMIT`).
+- Foundry, Solidity 0.8.29 and Node 18+ tooling.
+- Standard concepts only: ERC-20 `approve` / `transferFrom` and the subscription
+  pattern. No third-party subscription implementation was copied.
+
+## How the loop works
 
 ```
  origin: Base Sepolia (84532)              Reactive: Lasna (5318007)          destination: Base Sepolia (84532)
@@ -35,6 +59,7 @@ Live page: https://matrixneoaiagent.github.io/recurring-pay-reactive/
 | `RecurringReactive` | Lasna (5318007) | `0x8339aCe7B857Eb78C7318a5BC9122748bC21b467` |
 | `RecurringCallback` | Base Sepolia (84532) | `0x6Db9e2FdCf1409766d5d2788b4F58D8B6B4cDfB9` |
 | `MockUSD` | Base Sepolia (84532) | `0xe8685984878b59C294b58e57e123263eF7eC3d22` |
+| Callback proxy (official) | Base Sepolia (84532) | `0x476F44b11F5C942c58f4c8E3d0300E5710743585` |
 
 A live loop was executed on 2026-11-27:
 
@@ -52,6 +77,8 @@ On-chain subscriptions usually need an off-chain keeper: a server with a hot
 key, a cron job, monitoring, and a retry policy. Users have to remember to sign
 every period, or hand a keeper unlimited authority. Both are bad.
 
+The personal purpose is a monthly bill — API credits, storage or hosting — paid
+from a wallet with one approval, no card mandate and no server to keep alive.
 A one-time ERC-20 approval is already enough authority to pull a fixed amount.
 What is missing is a **trigger** that is not a server. Reactive Network provides
 that trigger: it subscribes to the origin event and executes the destination
@@ -81,15 +108,15 @@ three transaction hashes.
   periods (the demo approves 12), or an unlimited allowance; the hub cannot
   increase it, and a failed pull can be retried with `payNow` after a top-up.
 - **Fast testnet cadence.** Lasna produces blocks roughly every second, so the
-  event → reaction hop is short. The demo records block numbers on both chains
-  so the end-to-end latency can be measured from the receipts (this repository
-  does not claim a measured end-to-end number yet).
+  event → reaction hop is short. A second live cycle measured **3.44 s**
+  wall-clock from `payNow` to the merchant balance update (1 s polling, so the
+  true figure is ≤3.44 s); the three receipts are linked above.
 - **One subscription covers every plan.** Topics 1–3 are left as
   `REACTIVE_IGNORE`; `planId`, `subscriber` and `merchant` arrive as indexed
   topics and are decoded per log. There is no per-plan subscription to manage.
-- **Cheap.** A prior Lasna measurement put a reaction at ~0.016 lREACT; this
-  deployment attaches 0.5 lREACT, roughly 30 reactions. The destination gas is
-  paid in Base Sepolia ETH at testnet prices.
+- **Cheap.** This deployment spent ≈0.0175 lREACT per reaction; it attaches
+  0.5 lREACT, roughly 28 reactions. The destination gas is paid in Base Sepolia
+  ETH at testnet prices.
 - **Idempotent by construction.** The Reactive Network does not deduplicate log
   deliveries. The RC collapses duplicates with a per-plan `(planId, nonce)` map
   plus a short cooldown (owner-settable to 0), and the hub executes each
@@ -98,7 +125,7 @@ three transaction hashes.
 ## Repository layout
 
 ```
-recurring-pay-omni/             (this repository root is the Foundry project)
+recurring-pay-reactive/        (this repository root is the Foundry project)
 ├── contracts/
 │   ├── SubscriptionHub.sol     origin: plans, Due, executePull, Paid
 │   ├── RecurringReactive.sol   Lasna: subscription, react(), callback request
@@ -124,18 +151,13 @@ recurring-pay-omni/             (this repository root is the Foundry project)
 └── LICENSE
 ```
 
-## Deployed addresses
+## Deployment record
 
-Fill these after `./script/deploy.sh`. The same values are written to
-`deployments/addresses.json` (gitignored, because each run is a fresh deploy).
-
-| Contract | Network | Address |
-|---|---|---|
-| `SubscriptionHub` | Base Sepolia (84532) | `0x0000000000000000000000000000000000000000` *(placeholder)* |
-| `RecurringReactive` | Lasna (5318007) | `0x0000000000000000000000000000000000000000` *(placeholder)* |
-| `RecurringCallback` | Base Sepolia (84532) | `0x0000000000000000000000000000000000000000` *(placeholder)* |
-| `MockUSD` (demo token) | Base Sepolia (84532) | `0x0000000000000000000000000000000000000000` *(placeholder)* |
-| Callback proxy (official) | Base Sepolia (84532) | `0x476F44b11F5C942c58f4c8E3d0300E5710743585` |
+The addresses in the table at the top are the live 2026-11-27 deployment; the
+three transaction hashes above are its on-chain loop. A fresh run of
+`./script/deploy.sh` writes a new `deployments/addresses.json` (gitignored,
+because each run produces fresh addresses); `deployments/README.md` describes
+the record shape.
 
 Topic 0 (canonical): `0xfaf6db12f22d80fc8f2a70661b768f83d279bd1df0a6250b67ae75341b0d9d55`
 = `keccak256("Due(uint256,address,address,uint256,address,uint256)")`.
@@ -345,6 +367,59 @@ Known limitations, stated honestly:
 - **No upgradeability.** There are no proxies; redeploying the callback
   requires an owner `setCallback` on both the hub and the RC.
 
+## Who can do what
+
+| Action | Who can call it | What it can do | What it cannot do |
+|---|---|---|---|
+| `createPlan` | anyone | creates a plan; caller becomes the subscriber | choose another subscriber or exceed 365 days / 2^96 amount |
+| `cancelPlan` | subscriber only | stops future pulls immediately | cancel another user's plan or move tokens |
+| `markDue` | anyone (permissionless poke) | emits `Due` only when `block.timestamp >= nextDue` | force an early payment, change amount or choose a nonce |
+| `payNow` | subscriber only | immediate payment or retry; shifts `nextDue` | be called by the merchant or a third party to pull early |
+| `executePull` | configured callback contract only | pulls exactly `plan.amount` from subscriber to merchant, once per nonce | change merchant, token, amount or subscriber; reuse a nonce |
+| `react()` | Reactive system `0x8888…8888` only | validates origin chain/contract/topic, then requests one callback | invent a plan, call the hub directly, or move tokens |
+| `setCallback` / `setReactionCooldown` / `pause` / `resume` | owner (deployer) | testnet administration | move user tokens, change plan terms, or bypass the allowance |
+| **Automation spend** | Reactive contract | at most `plan.amount` per due nonce, subscriber → merchant, inside the existing ERC-20 allowance | exceed the allowance, touch another plan/token, withdraw, or transfer arbitrary balances |
+
+The recurring authority is the ERC-20 allowance, not an unlimited key. The
+subscriber can revoke it at any time; the worst the automation can do is pull
+one plan amount for a due nonce, and only to the merchant encoded in the plan.
+
+## Judge verification (2 minutes)
+
+Everything below is copy-paste and read-only; no key, faucet or registration is
+needed.
+
+```bash
+git clone https://github.com/matrixneoaiagent/recurring-pay-reactive
+cd recurring-pay-reactive
+forge test -vv
+# Expected: 28 tests passed, 0 failed, 0 skipped (28 total tests)
+# No forge? nix-shell -p foundry --run 'forge test -vv'
+```
+
+Verify the live loop on the two chains:
+
+```bash
+RPC=https://sepolia.base.org
+cast call 0x5a9e9a5944187A3f9630D44e8dB9d203f99137b4 "dueNonce(uint256)(uint256)" 1 --rpc-url $RPC
+# 2
+cast call 0x5a9e9a5944187A3f9630D44e8dB9d203f99137b4 "isExecuted(uint256,uint256)(bool)" 1 1 --rpc-url $RPC
+# true
+cast receipt 0x38a845a4e2f2906c91a99ae8323085e4947f740324bd8931f89f69109a6afd95 --rpc-url $RPC | grep -E "^status|^blockNumber"
+# status                  1 (success)
+cast receipt 0xa15ca18f79b0532f363028a7ecd4a63b449d1bac0e7338b942307f8e051c0b56 --rpc-url $RPC | grep -E "^status|^blockNumber"
+# status                  1 (success)
+
+cast receipt 0x78b123059012f33466afdc03a9aedf67f466600861b4cd91bb59a07c58fee6d2 \
+  --rpc-url https://lasna-rpc.rnk.dev/ | grep -E "^status|^blockNumber"
+# status                  1 (success)
+```
+
+Expected shape: `dueNonce(1) == 2` (two executed cycles), `isExecuted(1,1) ==
+true`, and all three receipts `status 1 (success)`. The event logs are visible
+on [Basescan](https://sepolia.basescan.org/tx/0xa15ca18f79b0532f363028a7ecd4a63b449d1bac0e7338b942307f8e051c0b56)
+and [Reactscan](https://lasna.reactscan.net/tx/0x78b123059012f33466afdc03a9aedf67f466600861b4cd91bb59a07c58fee6d2).
+
 ## Tests
 
 The tests use a local minimal `Vm` interface and assertion base, so the
@@ -354,6 +429,8 @@ repository has no test-only dependency (no forge-std, no npm packages).
 forge build
 forge test -vv
 ```
+
+The captured run is in `docs/test-output.txt`.
 
 Coverage:
 
@@ -375,7 +452,7 @@ Coverage:
 
 ```bash
 git clone <repo>
-cd recurring-pay-omni
+cd recurring-pay-reactive
 forge build
 forge test -vv
 ```

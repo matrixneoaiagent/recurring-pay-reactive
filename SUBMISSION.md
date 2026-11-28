@@ -31,7 +31,8 @@ links and JSON receipts.
 | Item | Value |
 |---|---|
 | Repository | https://github.com/matrixneoaiagent/recurring-pay-reactive |
-| Demo video (<3 min) | https://raw.githubusercontent.com/matrixneoaiagent/recurring-pay-reactive/main/docs/demo.mp4 |
+| Demo video (<3 min) | https://matrixneoaiagent.github.io/demo-media/recurring-pay.mp4 |
+| Live page | https://matrixneoaiagent.github.io/recurring-pay-reactive/ |
 | Track | **Set It and Forget It** |
 | Origin / destination | Base Sepolia, chain **84532** |
 | Reactive network | Lasna, chain **5318007** |
